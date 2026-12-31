@@ -45,3 +45,14 @@ tags:
 
 ---
 
+![[Pasted image 20261231161431.png]]
+
+설계에 주는 결론
+
+1. verity 열기를 얹기 좋은 구조입니다. initrd가 슬롯을 이미 읽으므로, 루트 장치가 정해진 직후 마운트 전에 veritysetup open을 넣고 /dev/mapper/…를 마운트하면 됩니다.
+2. initrd에 veritysetup과 라이브러리를 넣어야 합니다. S0에서 만든 cryptsetup 패키지를 쓰면 됩니다. initrd에는 udev가 없어서 ISSUE-049(dm용 udev 규칙이 없어 veritysetup open이 멈춤)와 같은 문제를 피하는 처리가 필요합니다.
+3. 빌드 순서 문제가 새로 드러났습니다. <font color="#de7802">boot.img는 rootfs 이미지보다 먼저 만들어지는데, 루트 해시는 rootfs 이미지와 해시 트리가 완성돼야 알 수 있습니다. 그래서 rootfs 완성 뒤에 루트 해시를 계산하고 boot.img를 다시 만들어 서명하는 후처리 단계가 필요합니다</font>. 이 BSP에는 없고 S5a에서 만들어야 합니다.
+4. A/B 짝 맞추기: 지금은 같은 이미지가 두 슬롯에 들어가므로 두 boot.img가 같아도 됩니다. <font color="#de7802">OTA로 한쪽만 바꿀 때는 그 슬롯의 boot.img도 새 루트 해시로 다시 써야 합니다</font>.
+
+---
+

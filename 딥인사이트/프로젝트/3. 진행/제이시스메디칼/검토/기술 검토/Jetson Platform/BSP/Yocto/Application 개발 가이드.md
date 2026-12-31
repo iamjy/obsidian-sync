@@ -76,3 +76,23 @@ WebRTC
 ![[Pasted image 20261207190302.png]]
 ![[Pasted image 20261207190342.png]]
 
+---
+
+결론: <font color="#de7802">OverlayFS는 양산 이미지에 쓰지 않는 쪽을 권합니다</font>
+
+- <font color="#d83931">OverlayFS로 / 전체를 합성하면 upper(쓰기층)에 둔 파일이 lower의 시스템 파일을 덮어씁니다</font>. 예를 들어 서비스 유닛이나 /etc 설정을 upper에 놓으면 다음 부팅부터 그것이 적용되어, verity가 지키는 의미가 사라집니다. 이 점은 계획서 D-64에서도 짚은 약점입니다.
+- 그래서 양산 이미지는 쓰기를 허용할 경로를 이름으로 정해 두는 방식을 권합니다.
+  - 지워져도 되는 것(/tmp, /run, /var/log, /var/cache)은 tmpfs에 둡니다.
+  - 남아야 하는 시스템 상태(호스트 키, 전원 모드, NVMe 식별자 등)는 data의 지정 폴더를 해당 경로에 bind mount합니다.
+  - 앱이 쓰는 모든 것은 data의 한 폴더에 둡니다.
+- OverlayFS는 개발용 이미지에서만 편의로 쓰는 것이 좋습니다. S1b에서 동작은 확인했으므로 필요하면 쓸 수 있습니다.
+
+앱 담당자에게 줄 경로 규칙 초안 (이것이 핵심입니다)
+
+![[Pasted image 20261231135235.png]]
+![[Pasted image 20261231135425.png]]
+
+![[Pasted image 20261231135447.png]]
+
+---
+
